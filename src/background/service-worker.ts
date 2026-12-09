@@ -1,5 +1,5 @@
 import { NotSignedInError } from '../lib/auth';
-import { createFolder, createRecipeDoc } from '../lib/drive';
+import { useFolder, createRecipeDoc } from '../lib/drive';
 import type { Request, Response } from '../lib/messages';
 
 /**
@@ -13,8 +13,8 @@ async function handle(request: Request): Promise<unknown> {
       await flashBadge('✓', '#188038');
       return doc;
     }
-    case 'createFolder':
-      return createFolder(request.name.trim() || 'Recipes');
+    case 'useFolder':
+      return useFolder(request.name.trim() || 'Recipes');
   }
 }
 

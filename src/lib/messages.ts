@@ -1,14 +1,14 @@
 import type { CreatedDoc } from './drive';
 import type { Recipe } from './recipe';
 
-export type Request = { type: 'save'; recipe: Recipe } | { type: 'createFolder'; name: string };
+export type Request = { type: 'save'; recipe: Recipe } | { type: 'useFolder'; name: string };
 
 export type Response<T> =
   { ok: true; value: T } | { ok: false; error: string; notSignedIn?: boolean };
 
 export interface ResponseMap {
   save: CreatedDoc;
-  createFolder: string;
+  useFolder: string;
 }
 
 export async function send<K extends Request['type']>(

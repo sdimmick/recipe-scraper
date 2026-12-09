@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRecipeDoc, ensureFolder } from '../src/lib/drive';
+import { createRecipeDoc, driveQueryString, ensureFolder, useFolder } from '../src/lib/drive';
 import { parseIngredient } from '../src/lib/ingredients';
 import type { Recipe } from '../src/lib/recipe';
 
@@ -47,31 +47,61 @@ afterEach(() => {
   fetchMock.mockReset();
 });
 
+describe('useFolder', () => {
+  it('reuses a folder the extension already created (e.g. on another computer)', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { files: [{ id: 'existing' }] }));
+    expect(await useFolder('Recipes')).toBe('existing');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = new URL(fetchMock.mock.calls[0]![0] as string);
+    expect(url.searchParams.get('q')).toBe(
+      "mimeType = 'application/vnd.google-apps.folder' and name = 'Recipes' and trashed = false",
+    );
+    expect(url.searchParams.get('orderBy')).toBe('createdTime');
+    expect(store).toMatchObject({ folderId: 'existing', folderName: 'Recipes' });
+  });
+
+  it('creates the folder when none exists', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { files: [] }))
+      .mockResolvedValueOnce(json(200, { id: 'new' }));
+    expect(await useFolder('Recipes')).toBe('new');
+    const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
+    expect(body).toEqual({ name: 'Recipes', mimeType: 'application/vnd.google-apps.folder' });
+    expect(store).toMatchObject({ folderId: 'new', folderName: 'Recipes' });
+  });
+
+  it('escapes quotes and backslashes in the query', () => {
+    expect(driveQueryString("Mom's \\ Recipes")).toBe("'Mom\\'s \\\\ Recipes'");
+  });
+});
+
 describe('ensureFolder', () => {
-  it('reuses an existing folder', async () => {
+  it('reuses the stored folder', async () => {
     store.folderId = 'f1';
     fetchMock.mockResolvedValueOnce(json(200, { id: 'f1', trashed: false }));
     expect(await ensureFolder()).toBe('f1');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('recreates a trashed folder with the stored name', async () => {
+  it('replaces a trashed folder, finding or creating one by the stored name', async () => {
     Object.assign(store, { folderId: 'f1', folderName: 'My Recipes' });
     fetchMock
       .mockResolvedValueOnce(json(200, { id: 'f1', trashed: true }))
+      .mockResolvedValueOnce(json(200, { files: [] }))
       .mockResolvedValueOnce(json(200, { id: 'f2' }));
     expect(await ensureFolder()).toBe('f2');
-    const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
-    expect(body).toEqual({ name: 'My Recipes', mimeType: 'application/vnd.google-apps.folder' });
+    expect(new URL(fetchMock.mock.calls[1]![0] as string).searchParams.get('q')).toContain(
+      "name = 'My Recipes'",
+    );
     expect(store.folderId).toBe('f2');
   });
 
-  it('recreates a deleted (404) folder', async () => {
+  it('switches to another folder of the same name when the stored one was deleted (404)', async () => {
     store.folderId = 'gone';
     fetchMock
       .mockResolvedValueOnce(json(404, { error: { message: 'File not found' } }))
-      .mockResolvedValueOnce(json(200, { id: 'f3' }));
-    expect(await ensureFolder()).toBe('f3');
+      .mockResolvedValueOnce(json(200, { files: [{ id: 'other' }] }));
+    expect(await ensureFolder()).toBe('other');
   });
 });
 

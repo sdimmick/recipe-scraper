@@ -66,7 +66,7 @@ $('disconnect-btn').addEventListener('click', async () => {
 $('folder-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    await send({ type: 'createFolder', name: $<HTMLInputElement>('folder-name').value });
+    await send({ type: 'useFolder', name: $<HTMLInputElement>('folder-name').value });
   } catch (err) {
     showError(err);
   }

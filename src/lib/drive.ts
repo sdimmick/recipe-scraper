@@ -45,7 +45,32 @@ async function errorFrom(res: Response): Promise<DriveError> {
   return new DriveError(res.status, message);
 }
 
-export async function createFolder(name: string): Promise<string> {
+/** Escape a value for a Drive query string literal. */
+export function driveQueryString(value: string): string {
+  return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
+
+/**
+ * Oldest non-trashed folder with this name that the extension created, on any device. With the
+ * drive.file scope Drive only returns folders this app created, so a folder you made yourself
+ * is never matched.
+ */
+async function findFolder(name: string): Promise<string | undefined> {
+  const q = `mimeType = '${FOLDER_MIME}' and name = ${driveQueryString(name)} and trashed = false`;
+  const params = new URLSearchParams({
+    q,
+    fields: 'files(id)',
+    orderBy: 'createdTime',
+    pageSize: '1',
+    spaces: 'drive',
+  });
+  const res = await driveFetch(`${API}/files?${params}`);
+  if (!res.ok) throw await errorFrom(res);
+  const { files } = (await res.json()) as { files?: { id: string }[] };
+  return files?.[0]?.id;
+}
+
+async function createFolder(name: string): Promise<string> {
   const res = await driveFetch(`${API}/files?fields=id`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -53,11 +78,20 @@ export async function createFolder(name: string): Promise<string> {
   });
   if (!res.ok) throw await errorFrom(res);
   const { id } = (await res.json()) as { id: string };
+  return id;
+}
+
+/**
+ * Use the folder with this name that the extension created earlier (for example from another
+ * computer), or create one, and remember it as the recipes folder.
+ */
+export async function useFolder(name: string): Promise<string> {
+  const id = (await findFolder(name)) ?? (await createFolder(name));
   await saveSettings({ folderId: id, folderName: name });
   return id;
 }
 
-/** The stored folder's id, recreating the folder if it was deleted or trashed. */
+/** The stored folder's id. If it was deleted or trashed, find or create one by the stored name. */
 export async function ensureFolder(): Promise<string> {
   const { folderId, folderName } = await getSettings();
   if (folderId) {
@@ -69,7 +103,7 @@ export async function ensureFolder(): Promise<string> {
       throw await errorFrom(res);
     }
   }
-  return createFolder(folderName || DEFAULT_FOLDER_NAME);
+  return useFolder(folderName || DEFAULT_FOLDER_NAME);
 }
 
 export function buildMultipartBody(metadata: object, html: string, boundary: string): string {

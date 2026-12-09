@@ -131,8 +131,8 @@ $('setup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const name = $<HTMLInputElement>('folder-name').value.trim() || 'Recipes';
-    loading(`Creating “${name}” folder…`);
-    await send({ type: 'createFolder', name });
+    loading(`Setting up “${name}” folder…`);
+    await send({ type: 'useFolder', name });
     await run();
   } catch (err) {
     fail(err);
