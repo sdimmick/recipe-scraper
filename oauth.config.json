@@ -1,0 +1,6 @@
+{
+  "$comment": "Public, non-secret values for this project's Google OAuth client. extensionKey is the extension's PUBLIC key (pins the ID ohebfjkpcnoiocimionikknhkbojlpbf); the private key is never committed. Override both in .env to use your own OAuth client (see docs/setup.md).",
+  "extensionId": "ohebfjkpcnoiocimionikknhkbojlpbf",
+  "googleOAuthClientId": "954348906770-cefbeuse2cfm56p8htfvpkrps871bndi.apps.googleusercontent.com",
+  "extensionKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr9op6AjC7DSHV3IyAj90QibfgMdCpohnnuQG7eCdz/bZ4I1m/eE4pnvQVNsNTK6ZcvYt9ojCqTw3EhT9qHvMHA4prycdm7afSHBPhuDVQOTmQQL+IzNCWt5fDXvfxJpnnKLU07TpLtGRGZpCCg+b9r1UiJGRa95B3Tt+AfOgo3/KxNRDL4j/g7zS2pg6SuAdDw7GJRIxfwrPVsUk4vL+By7KykQlL5LhvdGvnfIceqnRyO5IU7l21Av+JQ/wNDzVO/fPY8B9UUJwVbYr5SbddCqXIHdmRRp/FAXc4tW6tJIKOuT4GN4iIoI+yvetv3h+5wv9ugFqCngVC80uMGJKawIDAQAB"
+}

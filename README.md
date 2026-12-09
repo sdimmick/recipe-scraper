@@ -35,16 +35,15 @@ Requires Node 22+.
 
 ```sh
 npm install
-npm run gen-key        # pins the extension ID (see docs/setup.md)
-# put GOOGLE_OAUTH_CLIENT_ID in .env (see docs/setup.md)
 npm run build          # → dist/, load it unpacked in chrome://extensions
 npm run dev            # watch mode
 npm test               # unit tests (Vitest + jsdom)
 npm run lint && npm run typecheck
 ```
 
-You need your own Google Cloud OAuth client to sign in. Setup takes about 5 minutes; see
-**[docs/setup.md](docs/setup.md)**.
+The build uses the project's Google OAuth client from `oauth.config.json`. It's in testing
+mode, so only Google accounts added as test users can sign in. To use your own OAuth client
+instead, see **[docs/setup.md](docs/setup.md)**.
 
 ### Layout
 

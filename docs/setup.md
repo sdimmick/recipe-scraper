@@ -1,11 +1,32 @@
 # Setup: Google Drive access
 
-The extension signs in with `chrome.identity`, so it needs an OAuth client in a Google Cloud
-project that **you** own. This is free, and no server is involved: Chrome talks to Google directly.
-The only scope requested is `drive.file`, which lets the extension see only the files and folders
-it creates.
+The extension signs in with `chrome.identity` and asks only for the `drive.file` scope, which
+lets it see just the files and folders it creates. No server is involved: Chrome talks to
+Google directly.
 
-## 1. Pin the extension ID
+## Using the project's OAuth client (default)
+
+`oauth.config.json` holds this project's OAuth client ID and the public key that pins the
+extension ID (`ohebfjkpcnoiocimionikknhkbojlpbf`). Neither value is secret, so you just build
+and load:
+
+```sh
+npm install
+npm run build
+```
+
+Then follow [Load the extension](#3-build-and-load) below.
+
+The OAuth consent screen is in **Testing** mode, so only Google accounts added as **test users**
+in the project's Google Cloud console can sign in. Anyone else gets "Access blocked". To let
+other people use it, either add them as test users or have them use their own OAuth client.
+
+## Using your own OAuth client (forks)
+
+Use this if you don't have access to the project's Google Cloud console. Set **both** values in
+`.env` (copy `.env.example`); they override `oauth.config.json`.
+
+### 1. Pin the extension ID
 
 OAuth clients for Chrome extensions are tied to an extension ID. An unpacked extension's ID
 normally depends on its folder path, so pin it with a key:
@@ -18,7 +39,7 @@ npm run gen-key
 This writes `EXTENSION_KEY` to `.env`, saves the private key to `.keys/extension.pem` (git-ignored),
 and prints the **extension ID**. Keep it for step 2.
 
-## 2. Create the OAuth client
+### 2. Create the OAuth client
 
 In the [Google Cloud console](https://console.cloud.google.com/):
 
@@ -54,12 +75,12 @@ if a change doesn't show up.
 
 ## Troubleshooting
 
-| Symptom                                              | Fix                                                                                            |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `OAuth2 request failed: bad client id`               | `GOOGLE_OAUTH_CLIENT_ID` is missing or wrong, or you didn't rebuild after editing `.env`.      |
-| `OAuth2 not granted or revoked` / sign-in loops      | The extension ID doesn't match the client's Item ID. Re-run `npm run gen-key` to print the ID. |
-| `Access blocked: app has not completed verification` | Add your account as a test user (step 2.3).                                                    |
-| `Google Drive API has not been used in project …`    | Enable the Drive API (step 2.2).                                                               |
+| Symptom                                                        | Fix                                                                                                                                           |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bad client id: (0)` or `OAuth2 request failed: bad client id` | The build has no valid client ID. Check `oauth.config.json`, or that `.env` sets both values. Rebuild, then remove and re-load the extension. |
+| `OAuth2 not granted or revoked` / sign-in loops                | The extension ID in `chrome://extensions` doesn't match the OAuth client's Item ID. Rebuild, then remove and re-load the extension.           |
+| `Access blocked: app has not completed verification`           | Your Google account isn't a test user on the OAuth consent screen (step 2.3).                                                                 |
+| `Google Drive API has not been used in project …`              | Enable the Drive API (step 2.2).                                                                                                              |
 
 ## On-device AI fallback
 

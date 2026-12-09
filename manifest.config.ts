@@ -1,4 +1,5 @@
 import { defineManifest } from '@crxjs/vite-plugin';
+import oauth from './oauth.config.json' with { type: 'json' };
 import pkg from './package.json' with { type: 'json' };
 
 export interface ManifestEnv {
@@ -6,18 +7,17 @@ export interface ManifestEnv {
   EXTENSION_KEY?: string;
 }
 
-const PLACEHOLDER_CLIENT_ID = 'REPLACE_ME.apps.googleusercontent.com';
-
+/**
+ * The project's OAuth client ID and the public key that pins the extension ID are committed in
+ * oauth.config.json (neither is secret). Values in .env override them, for forks that use
+ * their own Google Cloud OAuth client.
+ */
 export function makeManifest(env: ManifestEnv) {
-  const clientId = env.GOOGLE_OAUTH_CLIENT_ID || PLACEHOLDER_CLIENT_ID;
-  if (clientId === PLACEHOLDER_CLIENT_ID) {
+  const clientId = env.GOOGLE_OAUTH_CLIENT_ID || oauth.googleOAuthClientId;
+  const key = env.EXTENSION_KEY || oauth.extensionKey;
+  if (Boolean(env.GOOGLE_OAUTH_CLIENT_ID) !== Boolean(env.EXTENSION_KEY)) {
     console.warn(
-      '\n[recipe-scraper] GOOGLE_OAUTH_CLIENT_ID is not set in .env — Google Drive sign-in will fail. See docs/setup.md.\n',
-    );
-  }
-  if (!env.EXTENSION_KEY) {
-    console.warn(
-      '\n[recipe-scraper] EXTENSION_KEY is not set in .env — the extension ID will not match your OAuth client and sign-in will fail. Run `npm run gen-key` or copy .env from your other machine. See docs/setup.md.\n',
+      '\n[recipe-scraper] .env sets only one of GOOGLE_OAUTH_CLIENT_ID and EXTENSION_KEY. They must belong to the same OAuth client, or sign-in will fail. See docs/setup.md.\n',
     );
   }
   return defineManifest({
@@ -26,7 +26,7 @@ export function makeManifest(env: ManifestEnv) {
     version: pkg.version,
     description: pkg.description,
     // A fixed public key keeps the extension ID stable, which the OAuth client requires.
-    ...(env.EXTENSION_KEY ? { key: env.EXTENSION_KEY } : {}),
+    key,
     action: {
       default_title: 'Save recipe to Google Drive',
       default_popup: 'src/popup/index.html',
