@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Recipe Scraper settings</title>
+    <link rel="stylesheet" href="../ui.css" />
+  </head>
+  <body class="options">
+    <h1>Recipe Scraper settings</h1>
+    <p class="muted">
+      Everything runs in your browser. Recipes go straight from this page to your own Google Drive.
+      There's no server, analytics or tracking.
+    </p>
+
+    <section>
+      <h2>Google Drive</h2>
+      <p id="account-status">Checking…</p>
+      <div class="row">
+        <button id="connect-btn" class="primary" hidden>Connect Google Drive</button>
+        <button id="disconnect-btn" hidden>Disconnect</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recipes folder</h2>
+      <p id="folder-status">No folder yet.</p>
+      <form id="folder-form" class="row">
+        <input id="folder-name" type="text" required maxlength="100" value="Recipes" />
+        <button type="submit">Create new folder</button>
+      </form>
+      <p class="muted">
+        The extension can only see files and folders it created itself. You can rename or move the
+        folder in Drive and it will keep working. If you delete it, a new one is created on the next
+        save.
+      </p>
+    </section>
+
+    <section>
+      <h2>On-device AI fallback</h2>
+      <label class="check">
+        <input id="ai-enabled" type="checkbox" />
+        When a page has no structured recipe data, read it with Chrome's built-in AI model (runs
+        locally)
+      </label>
+      <p class="muted" id="ai-status"></p>
+    </section>
+
+    <p class="error" id="error-text" hidden></p>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

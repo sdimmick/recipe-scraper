@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Recipe Scraper</title>
+    <link rel="stylesheet" href="../ui.css" />
+  </head>
+  <body class="popup">
+    <header>
+      <h1>Recipe Scraper</h1>
+      <a id="settings-link" href="#" title="Settings">Settings</a>
+    </header>
+
+    <section data-state="loading">
+      <p class="status"><span class="spinner"></span> <span id="loading-text">Checking…</span></p>
+    </section>
+
+    <section data-state="connect" hidden>
+      <p>
+        Connect Google Drive to save recipes as Google Docs. The extension can only see files it
+        creates.
+      </p>
+      <button id="connect-btn" class="primary">Connect Google Drive</button>
+    </section>
+
+    <section data-state="setup" hidden>
+      <p>Choose a name for the Drive folder where your recipes will be saved.</p>
+      <form id="setup-form">
+        <input id="folder-name" type="text" required maxlength="100" value="Recipes" />
+        <button class="primary" type="submit">Create folder</button>
+      </form>
+    </section>
+
+    <section data-state="ai-download" hidden>
+      <p>
+        This page has no structured recipe data. Chrome's on-device AI can read it, but the model
+        must be downloaded first. It runs locally and nothing is sent anywhere.
+      </p>
+      <button id="ai-download-btn" class="primary">Download model and continue</button>
+    </section>
+
+    <section data-state="done" hidden>
+      <p class="success">Saved <strong id="done-title"></strong></p>
+      <p class="muted" id="done-note"></p>
+      <div class="row">
+        <a id="done-link" class="button primary" target="_blank" rel="noopener">Open doc</a>
+        <a id="folder-link" class="button" target="_blank" rel="noopener">Open folder</a>
+      </div>
+    </section>
+
+    <section data-state="error" hidden>
+      <p class="error" id="error-text"></p>
+      <button id="retry-btn">Try again</button>
+    </section>
+
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

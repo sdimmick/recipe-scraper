@@ -1,0 +1,139 @@
+:root {
+  color-scheme: light dark;
+  --accent: #1a73e8;
+  --accent-text: #fff;
+  --muted: #5f6368;
+  --border: #dadce0;
+  --error: #d93025;
+  --success: #188038;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #8ab4f8;
+    --accent-text: #202124;
+    --muted: #9aa0a6;
+    --border: #5f6368;
+    --error: #f28b82;
+    --success: #81c995;
+  }
+}
+body {
+  margin: 0;
+}
+body.popup {
+  width: 320px;
+  padding: 12px 16px 16px;
+}
+body.options {
+  max-width: 640px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+h1 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+body.options h1 {
+  font-size: 22px;
+}
+h2 {
+  font-size: 15px;
+  margin: 24px 0 6px;
+}
+p {
+  margin: 8px 0;
+}
+a {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.error {
+  color: var(--error);
+}
+.success {
+  color: var(--success);
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+form:not(.row) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+input[type='text'] {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
+button,
+.button {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+button.primary,
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[hidden] {
+  display: none !important;
+}
