@@ -1,4 +1,4 @@
-import { aiAvailability, extractWithAi } from '../lib/ai';
+import { AiUnavailableError, aiAvailability, extractWithAi } from '../lib/ai';
 import { getToken, isSignedIn } from '../lib/auth';
 import { extractStructured, fallbackTitle } from '../lib/extract';
 import { send } from '../lib/messages';
@@ -38,9 +38,22 @@ async function activeTabId(): Promise<number> {
 }
 
 async function extractWithAiFallback(snapshot: PageSnapshot, doc: Document): Promise<Recipe> {
-  const raw = await extractWithAi(snapshot.text, {
-    onDownloadProgress: (f) => loading(`Downloading on-device model… ${Math.round(f * 100)}%`),
-  });
+  let raw;
+  try {
+    raw = await extractWithAi(snapshot.text, {
+      onDownloadProgress: (f) => loading(`Downloading on-device model… ${Math.round(f * 100)}%`),
+    });
+  } catch (err) {
+    if (err instanceof AiUnavailableError) {
+      console.warn('On-device AI failed to start:', err.cause);
+      throw new Error(
+        `${NO_RECIPE} This page has no structured recipe data, and Chrome's on-device AI fallback ` +
+          "can't run on this device. You can turn the fallback off in Settings.",
+        { cause: err },
+      );
+    }
+    throw err;
+  }
   const recipe =
     raw &&
     buildRecipe(raw, {

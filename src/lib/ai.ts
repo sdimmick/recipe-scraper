@@ -100,22 +100,38 @@ export function truncateForModel(text: string, tokenQuota: number): string {
   return compact.length > maxChars ? compact.slice(0, maxChars) : compact;
 }
 
+/** Chrome's on-device model can't run here, even if availability() suggested it could. */
+export class AiUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super("Chrome's on-device AI can't run on this device.", { cause });
+    this.name = 'AiUnavailableError';
+  }
+}
+
 export async function extractWithAi(
   pageText: string,
   opts: { onDownloadProgress?: (fraction: number) => void; signal?: AbortSignal } = {},
 ): Promise<RawRecipe | null> {
   const lm = api();
-  if (!lm) return null;
-  const session = await lm.create({
-    ...IO,
-    initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }],
-    signal: opts.signal,
-    monitor(m: EventTarget) {
-      m.addEventListener('downloadprogress', (e) =>
-        opts.onDownloadProgress?.((e as ProgressEvent).loaded),
-      );
-    },
-  });
+  if (!lm) throw new AiUnavailableError();
+  let session: LanguageModelSession;
+  try {
+    session = await lm.create({
+      ...IO,
+      initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }],
+      signal: opts.signal,
+      monitor(m: EventTarget) {
+        m.addEventListener('downloadprogress', (e) =>
+          opts.onDownloadProgress?.((e as ProgressEvent).loaded),
+        );
+      },
+    });
+  } catch (err) {
+    // e.g. NotSupportedError "The device is unable to create a session to run the model",
+    // which Chrome can throw even after availability() reported the model as usable.
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new AiUnavailableError(err);
+  }
   try {
     const quota = session.contextWindow ?? session.inputQuota ?? 6000;
     const input = `Web page text:\n\n${truncateForModel(pageText, quota)}`;
