@@ -15,6 +15,11 @@ export function makeManifest(env: ManifestEnv) {
       '\n[recipe-scraper] GOOGLE_OAUTH_CLIENT_ID is not set in .env — Google Drive sign-in will fail. See docs/setup.md.\n',
     );
   }
+  if (!env.EXTENSION_KEY) {
+    console.warn(
+      '\n[recipe-scraper] EXTENSION_KEY is not set in .env — the extension ID will not match your OAuth client and sign-in will fail. Run `npm run gen-key` or copy .env from your other machine. See docs/setup.md.\n',
+    );
+  }
   return defineManifest({
     manifest_version: 3,
     name: 'Recipe Scraper',
