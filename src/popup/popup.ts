@@ -1,6 +1,6 @@
 import { AiUnavailableError, aiAvailability, extractWithAi } from '../lib/ai';
 import { getToken, isSignedIn } from '../lib/auth';
-import { extractStructured, fallbackTitle } from '../lib/extract';
+import { extractRecipe, fallbackTitle } from '../lib/extract';
 import { send } from '../lib/messages';
 import { buildRecipe, type Recipe } from '../lib/recipe';
 import { snapshotTab, type PageSnapshot } from '../lib/snapshot';
@@ -77,7 +77,11 @@ async function save(recipe: Recipe) {
   $<HTMLAnchorElement>('folder-link').href = settings.folderId ? folderUrl(settings.folderId) : '#';
   $('done-note').textContent =
     `In your “${settings.folderName ?? 'Recipes'}” folder.` +
-    (recipe.extractedBy === 'ai' ? ' Read by on-device AI, so double-check the quantities.' : '');
+    (recipe.extractedBy === 'ai'
+      ? ' Read by on-device AI, so double-check the quantities.'
+      : recipe.extractedBy === 'page-layout'
+        ? " This page had no recipe card, so it was read from the page's layout. Give it a quick check."
+        : '');
   show('done');
 }
 
@@ -86,8 +90,8 @@ async function scrapeAndSave() {
   const snapshot = await snapshotTab(await activeTabId());
   const doc = new DOMParser().parseFromString(snapshot.html, 'text/html');
 
-  const structured = extractStructured(doc, snapshot.url);
-  if (structured) return save(structured);
+  const recipe = extractRecipe(doc, snapshot.url);
+  if (recipe) return save(recipe);
 
   const { aiEnabled } = await getSettings();
   if (!aiEnabled) throw new Error(`${NO_RECIPE} (On-device AI fallback is off in Settings.)`);

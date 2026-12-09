@@ -9,7 +9,8 @@ export interface InstructionSection {
   steps: string[];
 }
 
-export type ExtractionMethod = 'json-ld' | 'microdata' | 'ai';
+/** json-ld/microdata: schema.org data; page-layout: headings and lists; ai: on-device model. */
+export type ExtractionMethod = 'json-ld' | 'microdata' | 'page-layout' | 'ai';
 
 /** The normalized recipe that gets rendered into a Google Doc. */
 export interface Recipe {

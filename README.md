@@ -11,7 +11,9 @@ link back to the original page, and leaves out the life story, the ads and every
 3. The page is read locally in your browser:
    - **schema.org JSON-LD** `Recipe` data (most recipe sites have it), then
    - **schema.org microdata**, then
-   - **Chrome's on-device AI** (Gemini Nano) as a fallback for pages without structured data.
+   - **the page layout**: "Ingredients" and "Instructions" headings with the lists and
+     paragraphs under them, for blogs without a recipe card or with empty recipe data, then
+   - **Chrome's on-device AI** (Gemini Nano) as a last resort, where your device supports it.
    - Tips and notes come from popular recipe-card plugins (WP Recipe Maker, Tasty Recipes,
      Mediavine Create, …) or "Notes" / "Tips" sections.
 4. A Google Doc is created in your folder, with the title, source link, yield and times,
@@ -53,6 +55,7 @@ src/
   background/   service worker: Drive writes (they finish even if the popup closes)
   lib/
     jsonld.ts, microdata.ts, tips.ts   extractors
+    heuristic.ts, sections.ts          page-layout fallback (headings, lists)
     ingredients.ts, duration.ts, text.ts  parsing and cleanup
     recipe.ts   types + normalization     render.ts   Recipe → HTML for the Doc
     drive.ts, auth.ts, storage.ts       Google Drive + chrome.identity

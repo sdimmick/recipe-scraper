@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { extractStructured } from '../src/lib/extract';
+import { extractRecipe } from '../src/lib/extract';
 import { loadFixture } from './helpers';
 
 const URL = 'https://example.com/recipe';
 
-describe('extractStructured', () => {
+describe('extractRecipe', () => {
   it('finds a Recipe inside a JSON-LD @graph and normalizes it', () => {
-    const r = extractStructured(loadFixture('jsonld-graph.html'), URL)!;
+    const r = extractRecipe(loadFixture('jsonld-graph.html'), URL)!;
     expect(r.extractedBy).toBe('json-ld');
     expect(r.title).toBe('The Best Banana Bread – Easy');
     expect(r.sourceUrl).toBe(URL);
@@ -31,7 +31,7 @@ describe('extractStructured', () => {
   });
 
   it('collects HowToTip and plugin notes as tips, and leaves out the author and backstory', () => {
-    const r = extractStructured(loadFixture('jsonld-graph.html'), URL)!;
+    const r = extractRecipe(loadFixture('jsonld-graph.html'), URL)!;
     expect(r.tips).toEqual([
       'Tent with foil if it browns too fast.',
       'Use very ripe bananas with lots of brown spots.',
@@ -44,7 +44,7 @@ describe('extractStructured', () => {
   });
 
   it('keeps HowToSection names and handles @type arrays and top-level arrays', () => {
-    const r = extractStructured(loadFixture('jsonld-sections.html'), URL)!;
+    const r = extractRecipe(loadFixture('jsonld-sections.html'), URL)!;
     expect(r.title).toBe('Classic Lasagna');
     expect(r.yield).toBe('8');
     expect(r.instructions.map((s) => s.name)).toEqual(['Make the sauce', 'Assemble']);
@@ -57,7 +57,7 @@ describe('extractStructured', () => {
   });
 
   it('splits newline-separated instruction strings (even with raw newlines in the JSON)', () => {
-    const r = extractStructured(loadFixture('jsonld-string-instructions.html'), URL)!;
+    const r = extractRecipe(loadFixture('jsonld-string-instructions.html'), URL)!;
     expect(r.instructions[0]!.steps).toEqual([
       'Whisk the dry ingredients.',
       'Add eggs and milk.',
@@ -66,12 +66,12 @@ describe('extractStructured', () => {
   });
 
   it('finds tips under a "Tips & Tricks" heading and stops at the next heading', () => {
-    const r = extractStructured(loadFixture('jsonld-string-instructions.html'), URL)!;
+    const r = extractRecipe(loadFixture('jsonld-string-instructions.html'), URL)!;
     expect(r.tips).toEqual(["Don't overmix; lumps are fine.", 'Let the batter rest 5 minutes.']);
   });
 
   it('falls back to microdata and ignores nested Person names', () => {
-    const r = extractStructured(loadFixture('microdata.html'), URL)!;
+    const r = extractRecipe(loadFixture('microdata.html'), URL)!;
     expect(r.extractedBy).toBe('microdata');
     expect(r.title).toBe('Simple Guacamole');
     expect(r.yield).toBe('4 servings');
@@ -89,6 +89,6 @@ describe('extractStructured', () => {
   });
 
   it('returns null when there is no structured recipe', () => {
-    expect(extractStructured(loadFixture('no-structured-data.html'), URL)).toBeNull();
+    expect(extractRecipe(loadFixture('no-structured-data.html'), URL)).toBeNull();
   });
 });
